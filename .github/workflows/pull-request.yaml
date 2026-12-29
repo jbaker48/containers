@@ -1,0 +1,57 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Pull Request
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Find Changed Images
+    runs-on: ubuntu-latest
+    outputs:
+      containers: ${{ steps.changes.outputs.containers }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # HEAD is the merge commit, so HEAD^1 is the base branch.
+      - name: List changed images
+        id: changes
+        run: bash .github/scripts/changed-containers.sh HEAD^1 >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.container }}
+    needs: changes
+    if: needs.changes.outputs.containers != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        container: ${{ fromJSON(needs.changes.outputs.containers) }}
+    uses: ./.github/workflows/build-image.yaml
+    with:
+      container: ${{ matrix.container }}
+      publish: false
+
+  # One stable check name, whichever images were built.
+  status:
+    name: Build Status
+    needs: [changes, build]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require every job to pass or be skipped
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: test "${FAILED}" = false

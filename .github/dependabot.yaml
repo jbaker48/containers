@@ -6,3 +6,11 @@ updates:
       interval: weekly
       time: "06:00"
     open-pull-requests-limit: 10
+  - package-ecosystem: "docker"
+    directory: "/containers/actions-runner"
+    schedule:
+      interval: weekly
+      time: "06:00"
+    ignore:
+      # Only used while building, to run Playwright's installer.
+      - dependency-name: "node"
