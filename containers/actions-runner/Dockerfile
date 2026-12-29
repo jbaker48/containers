@@ -6,7 +6,7 @@
 # runner image promptly. The published tag is this version.
 FROM node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS node
 
-FROM ghcr.io/falcondev-oss/actions-runner:2.338.2@sha256:462ebdbc95fabf0bdf264ffe02ff5182665c6d99ac0f870b67d7f649c1ef1746
+FROM ghcr.io/falcondev-oss/actions-runner:2.339.0@sha256:5c1f597587c308bd4a2f2106e9e5eb54c2747baf58dfd3b40241fb94c8034de4
 
 ARG PLAYWRIGHT_VERSION=1.62.1
 
